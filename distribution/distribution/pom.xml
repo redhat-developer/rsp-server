@@ -53,6 +53,31 @@
 					</execution>
 				</executions>
 			</plugin>
+			<!-- Enable OSGi boot delegation for com.sun.nio.file so HighSensitivityWatchEventModifier
+				 can load SensitivityWatchEventModifier#HIGH reflectively; without it the lookup throws
+				 ClassNotFoundException on every JDK, and the WatchService falls back to Felix's default
+				 (slower) poll interval on macOS. See rsp-server-community issues #183 and #262. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<version>3.1.0</version>
+				<executions>
+					<execution>
+						<id>enable-com-sun-nio-file-bootdelegation</id>
+						<phase>package</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<target>
+								<replace file="${project.build.directory}/${felix.folder}/conf/config.properties"
+									token="#org.osgi.framework.bootdelegation=sun.*,com.sun.*,jdk.*"
+									value="org.osgi.framework.bootdelegation=com.sun.nio.file" />
+							</target>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<!-- copy bundles that are not available from target platform -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
