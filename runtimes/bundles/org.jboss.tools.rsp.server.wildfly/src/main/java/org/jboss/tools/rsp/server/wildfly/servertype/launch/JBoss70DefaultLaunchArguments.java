@@ -93,6 +93,30 @@ public class JBoss70DefaultLaunchArguments extends JBossDefaultLaunchArguments {
 	@Override
 	public String getDefaultStopArgs() {
 		IPath modules = getServerHome().append("modules");
-		return "-logmodule org.jboss.logmanager -mp \"" + modules.toOSString() + "\" org.jboss.as.cli --connect command=:shutdown"; 
+		return "-logmodule org.jboss.logmanager -mp \"" + modules.toOSString() + "\" org.jboss.as.cli --connect"
+				+ getControllerArg() + " command=:shutdown";
+	}
+
+	/**
+	 * The jboss-cli --controller=host:port argument to use when shutting down the
+	 * server, or an empty string to let jboss-cli fall back to its own default
+	 * (localhost:9990). Supported since JBoss AS 7.1; see
+	 * https://docs.jboss.org/author/display/AS71/Command+line+parameters.html
+	 */
+	protected String getControllerArg() {
+		if (server == null) {
+			return "";
+		}
+		int port = server.getAttribute(IJBossServerAttributes.WILDFLY_MANAGEMENT_PORT,
+				IJBossServerAttributes.WILDFLY_MANAGEMENT_PORT_DEFAULT);
+		if (port == IJBossServerAttributes.WILDFLY_MANAGEMENT_PORT_DEFAULT) {
+			return "";
+		}
+		String host = server.getAttribute(IJBossServerAttributes.JBOSS_SERVER_HOST,
+				IJBossServerAttributes.JBOSS_SERVER_HOST_DEFAULT);
+		if (host == null || host.isEmpty()) {
+			host = IJBossServerAttributes.JBOSS_SERVER_HOST_DEFAULT;
+		}
+		return " --controller=" + host + ":" + port;
 	}
 }

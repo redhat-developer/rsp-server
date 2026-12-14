@@ -37,6 +37,7 @@ import org.jboss.tools.rsp.server.spi.servertype.IServerWorkingCopy;
 import org.jboss.tools.rsp.server.wildfly.servertype.IJBossServerAttributes;
 import org.jboss.tools.rsp.server.wildfly.servertype.impl.ServerTypeStringConstants;
 import org.jboss.tools.rsp.server.wildfly.servertype.impl.WildFlyServerDelegate;
+import org.jboss.tools.rsp.server.wildfly.servertype.launch.JBossEAP72DefaultLaunchArguments;
 import org.jboss.tools.rsp.server.wildfly.servertype.launch.Wildfly340DefaultLaunchArguments;
 import org.junit.Test;
 
@@ -120,6 +121,30 @@ public class WildFlyServerAttributesTest {
 		String stopArgs = args.getDefaultStopArgs();
 
 		assertTrue(stopArgs.contains("--controller=localhost:49990"));
+		assertTrue(stopArgs.contains("command=:shutdown"));
+	}
+
+	@Test
+	public void testEapCustomManagementPortIncludesController() throws IOException {
+		// Regression test for https://github.com/redhat-developer/vscode-server-connector/issues/646 :
+		// JBossEAP72DefaultLaunchArguments (used by EAP 7.x, e.g. via JBossEAP74ExtendedProperties)
+		// inherits getDefaultStopArgs() from JBoss71/JBoss70DefaultLaunchArguments, which used to ignore
+		// wildfly.management.port entirely, always falling back to jboss-cli's own default (9990).
+		IServer server = mockServer();
+
+		File f = Files.createTempDirectory(System.currentTimeMillis() + "_eap").toFile();
+		f.mkdirs();
+		new File(f, "modules").mkdirs();
+
+		doReturn(f.getAbsolutePath()).when(server).getAttribute(eq(IJBossServerAttributes.SERVER_HOME), anyString());
+		doReturn(f.getAbsolutePath()).when(server).getAttribute(IJBossServerAttributes.SERVER_HOME, (String)null);
+
+		doReturn(1990).when(server).getAttribute(eq(IJBossServerAttributes.WILDFLY_MANAGEMENT_PORT), anyInt());
+
+		JBossEAP72DefaultLaunchArguments args = new JBossEAP72DefaultLaunchArguments(server);
+		String stopArgs = args.getDefaultStopArgs();
+
+		assertTrue(stopArgs.contains("--controller=localhost:1990"));
 		assertTrue(stopArgs.contains("command=:shutdown"));
 	}
 
