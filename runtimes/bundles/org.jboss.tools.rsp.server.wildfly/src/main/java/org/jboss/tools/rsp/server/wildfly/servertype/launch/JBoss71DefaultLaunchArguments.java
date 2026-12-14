@@ -32,6 +32,7 @@ public class JBoss71DefaultLaunchArguments extends JBoss70DefaultLaunchArguments
 	@Override
 	public String getDefaultStopArgs() {
 		IPath modules = getServerHome().append("modules");
-		return "-mp \"" + modules.toOSString() + "\" org.jboss.as.cli --connect command=:shutdown"; 
+		return "-mp \"" + modules.toOSString() + "\" org.jboss.as.cli --connect"
+				+ getControllerArg() + " command=:shutdown";
 	}
 }
