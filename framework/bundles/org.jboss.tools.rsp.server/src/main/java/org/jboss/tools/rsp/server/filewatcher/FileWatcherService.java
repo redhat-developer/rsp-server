@@ -58,7 +58,9 @@ public class FileWatcherService implements IFileWatcherService {
 	private Map<Path, WatchKey> subscriptions = new HashMap<>();
 	
 	private boolean closing = false;
-	
+
+	private boolean highSensitivityWarningLogged = false;
+
 	private ExecutorService executor = null;
 	private Future<?> executorFuture = null;
 	
@@ -203,9 +205,12 @@ public class FileWatcherService implements IFileWatcherService {
 
 		if (highSensivity.isRequired()) {
 			if (!highSensivity.exists()) {
-				LOG.warn("Watchservice requires high sensitivity on this system."
-						+ " Unfortunately it isn't present and thus watching the filesystem is unreliable."
-						+ " Please use openjdk or a sun jvm to allow us to use high sensitivity.");
+				if (!highSensitivityWarningLogged) {
+					highSensitivityWarningLogged = true;
+					LOG.warn("Watchservice requires high sensitivity on this system."
+							+ " Unfortunately it isn't present and thus watching the filesystem is unreliable."
+							+ " Please use openjdk or a sun jvm to allow us to use high sensitivity.");
+				}
 				return working.register(watchService, watchEventKinds);
 			} else {
 				return working.register(watchService, watchEventKinds, highSensivity.get());
