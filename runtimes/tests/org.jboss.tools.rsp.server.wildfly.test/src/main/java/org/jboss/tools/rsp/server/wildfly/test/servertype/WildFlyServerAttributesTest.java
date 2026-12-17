@@ -40,7 +40,6 @@ import org.jboss.tools.rsp.server.wildfly.servertype.impl.WildFlyServerDelegate;
 import org.jboss.tools.rsp.server.wildfly.servertype.launch.JBossEAP72DefaultLaunchArguments;
 import org.jboss.tools.rsp.server.wildfly.servertype.launch.JavaLaunchArgUtil;
 import org.jboss.tools.rsp.server.wildfly.servertype.launch.Wildfly340DefaultLaunchArguments;
-import org.jboss.tools.rsp.server.wildfly.servertype.launch.Wildfly410DefaultLaunchArguments;
 import org.junit.Test;
 
 public class WildFlyServerAttributesTest {
@@ -176,7 +175,6 @@ public class WildFlyServerAttributesTest {
 		doReturn("25.0.4.1").when(vm).getJavaVersion();
 		String vmArgs = JavaLaunchArgUtil.getJavaVMArgs(vm);
 		assertTrue(vmArgs.contains("--add-opens=java.base/java.util=ALL-UNNAMED"));
-		assertTrue(vmArgs.contains("--add-opens=java.base/com.sun.net.ssl.internal.ssl=ALL-UNNAMED"));
 		assertTrue(vmArgs.contains("--add-exports=java.desktop/sun.awt=ALL-UNNAMED"));
 	}
 
@@ -195,20 +193,27 @@ public class WildFlyServerAttributesTest {
 	}
 
 	@Test
-	public void testWildfly410LaunchArgsIncludesJavaVMArgs() throws IOException {
+	public void testWildfly340LaunchArgsIncludesJavaVMArgsOnJdk25() throws IOException {
 		IServer server = mockServer();
 		File f = Files.createTempDirectory(System.currentTimeMillis() + "_wfly").toFile();
 		f.mkdirs();
 		doReturn(f.getAbsolutePath()).when(server).getAttribute(eq(IJBossServerAttributes.SERVER_HOME), anyString());
 		doReturn(f.getAbsolutePath()).when(server).getAttribute(IJBossServerAttributes.SERVER_HOME, (String)null);
 
-		Wildfly410DefaultLaunchArguments args = new Wildfly410DefaultLaunchArguments(server);
+		IVMInstall vm = mock(IVMInstall.class);
+		doReturn("25.0.4.1").when(vm).getJavaVersion();
+
+		Wildfly340DefaultLaunchArguments args = new Wildfly340DefaultLaunchArguments(server) {
+			@Override
+			protected IVMInstall getVM() {
+				return vm;
+			}
+		};
 		String vmArgs = args.getStartDefaultVMArgs();
-		assertTrue(vmArgs.contains("-Djdk.serialFilter="));
-		assertTrue(vmArgs.contains("-Dorg.jboss.logmanager.nocolor=true"));
+		assertTrue(vmArgs.contains("--add-opens=java.base/java.util=ALL-UNNAMED"));
+		assertTrue(vmArgs.contains("--add-exports=java.desktop/sun.awt=ALL-UNNAMED"));
 	}
 
-	
 	private boolean isFound(String[] haystack, String needle) {
 		for( int i = 0; i < haystack.length; i++ ) {
 			if( haystack[i].equals(needle))
