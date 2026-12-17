@@ -26,7 +26,8 @@ public class Wildfly340DefaultLaunchArguments extends AbstractWildFlyDefaultLaun
 	public String getStartDefaultVMArgs() {
 		return super.getStartDefaultVMArgs()
 				+ "-Dorg.jboss.logmanager.nocolor=true -Djboss.bind.address.management=localhost " //$NON-NLS-1$
-				+ getJdkSerialFilter();
+				+ getJdkSerialFilter()
+				+ getJavaVMArgs();
 	}
 
 	@Override
